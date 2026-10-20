@@ -5,20 +5,20 @@ import ContactView from '@/components/sections/ContactView'
 
 export const metadata: Metadata = {
   title: 'Contact — Rahul Raj Jaiswal | Machine Learning & Full Stack Developer',
-  description: "Get in touch with Rahul Raj Jaiswal. Let's discuss machine learning systems, full stack engineering, internships, and technical collaboration.",
+  description: "Connect with Rahul Raj Jaiswal. Let's discuss machine learning systems, full stack engineering, internships, and technical collaboration.",
   alternates: {
     canonical: 'https://rrj-portfolio.vercel.app/contact',
   },
   openGraph: {
     title: 'Contact — Rahul Raj Jaiswal',
-    description: "Get in touch with Rahul Raj Jaiswal for projects, internships, and technical collaborations.",
+    description: "Connect with Rahul Raj Jaiswal for projects, internships, and technical collaborations.",
     url: 'https://rrj-portfolio.vercel.app/contact',
     type: 'website',
   },
   twitter: {
     card: 'summary_large_image',
     title: 'Contact — Rahul Raj Jaiswal',
-    description: "Get in touch with Rahul Raj Jaiswal for projects, internships, and technical collaborations.",
+    description: "Connect with Rahul Raj Jaiswal for projects, internships, and technical collaborations.",
   },
 }
 

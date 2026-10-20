@@ -5,7 +5,7 @@ import Link from 'next/link'
 import { PERSONAL } from '@/data/portfolio'
 import { sendEmail } from '@/app/actions'
 import { useReveal } from '@/hooks/usePortfolio'
-import { Mail, Github, Linkedin, Code, ArrowLeft } from 'lucide-react'
+import { Mail, Github, Linkedin, Code } from 'lucide-react'
 
 export default function ContactView() {
   useReveal()
@@ -35,58 +35,8 @@ export default function ContactView() {
 
   return (
     <section id="contact-page" style={{ maxWidth: 760, margin: '0 auto' }}>
-      {/* Back to Portfolio Link */}
-      <div className="reveal" style={{ marginBottom: '2.5rem' }}>
-        <Link
-          href="/"
-          style={{
-            display: 'inline-flex',
-            alignItems: 'center',
-            gap: '0.5rem',
-            color: 'var(--text2)',
-            textDecoration: 'none',
-            fontSize: '0.85rem',
-            fontFamily: 'var(--font-jetbrains-mono)',
-            padding: '0.5rem 1rem',
-            borderRadius: 8,
-            background: 'var(--surface)',
-            border: '1px solid var(--border)',
-            transition: 'all 0.2s ease',
-          }}
-          onMouseEnter={e => {
-            e.currentTarget.style.color = 'var(--accent)'
-            e.currentTarget.style.borderColor = 'var(--border2)'
-            e.currentTarget.style.transform = 'translateX(-3px)'
-          }}
-          onMouseLeave={e => {
-            e.currentTarget.style.color = 'var(--text2)'
-            e.currentTarget.style.borderColor = 'var(--border)'
-            e.currentTarget.style.transform = 'translateX(0)'
-          }}
-        >
-          <ArrowLeft size={15} />
-          Back to Portfolio
-        </Link>
-      </div>
-
       {/* Header */}
-      <div className="reveal" style={{ textAlign: 'center', marginBottom: '3.5rem' }}>
-        <span
-          style={{
-            display: 'inline-block',
-            fontFamily: 'var(--font-jetbrains-mono)',
-            fontSize: '0.75rem',
-            color: 'var(--accent)',
-            background: 'rgba(201,162,39,0.1)',
-            border: '1px solid rgba(201,162,39,0.25)',
-            borderRadius: 100,
-            padding: '0.25rem 1rem',
-            marginBottom: '1rem',
-            letterSpacing: '0.1em',
-          }}
-        >
-          GET IN TOUCH
-        </span>
+      <div className="reveal" style={{ textAlign: 'center', marginBottom: '3rem' }}>
         <h1
           style={{
             fontFamily: 'var(--font-syne)',

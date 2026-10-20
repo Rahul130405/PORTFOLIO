@@ -1,6 +1,7 @@
 import type { Metadata } from 'next'
 import { Fraunces, DM_Sans, JetBrains_Mono } from 'next/font/google'
 import './globals.css'
+import RefreshRedirectHandler from '@/components/layout/RefreshRedirectHandler'
 
 const fraunces = Fraunces({
   subsets: ['latin'],
@@ -59,6 +60,7 @@ export default function RootLayout({
   return (
     <html lang="en" suppressHydrationWarning className={`${fraunces.variable} ${dmSans.variable} ${jetbrainsMono.variable}`}>
       <body className={`${dmSans.className} antialiased`}>
+        <RefreshRedirectHandler />
         {children}
       </body>
     </html>
