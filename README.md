@@ -6,7 +6,7 @@
 
 [![Live Portfolio](https://img.shields.io/badge/🌐%20Live%20Demo-rrj--portfolio.vercel.app-C9A227?style=for-the-badge)](https://rrj-portfolio.vercel.app/)
 [![GitHub Repository](https://img.shields.io/badge/GitHub-Repository-181717?style=for-the-badge&logo=github)](https://github.com/Rahul130405/PORTFOLIO)
-[![Next.js 14](https://img.shields.io/badge/Next.js-14.2.0-black?style=for-the-badge&logo=next.js)](https://nextjs.org/)
+[![Next.js 14](https://img.shields.io/badge/Next.js-14.2.35-black?style=for-the-badge&logo=next.js)](https://nextjs.org/)
 [![TypeScript](https://img.shields.io/badge/TypeScript-5.0-3178C6?style=for-the-badge&logo=typescript&logoColor=white)](https://www.typescriptlang.org/)
 [![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS-3.4-38BDF8?style=for-the-badge&logo=tailwind-css&logoColor=white)](https://tailwindcss.com/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow?style=for-the-badge)](LICENSE)
@@ -38,7 +38,12 @@
 
 ## 🌟 Overview
 
-This repository contains the complete source code for **Rahul Raj Jaiswal's Developer Portfolio**, an interactive single-page web application engineered to showcase technical projects, engineering work experience, academic milestones, competitive programming achievements, and direct communication channels.
+This repository contains the complete source code for **Rahul Raj Jaiswal's Developer Portfolio**, a multi-page web application built on the **Next.js 14 App Router** to showcase technical projects, engineering experience, published IEEE research, academic milestones, certifications, and a hardened contact workflow.
+
+For detailed technical documentation, see:
+- [Security Policy & Hardening Summary](SECURITY.md)
+- [Architecture Documentation](docs/ARCHITECTURE.md)
+- [Deployment, Environment & Recovery Guide](docs/DEPLOYMENT.md)
 
 The project is built on the **Next.js 14 App Router** with a strict **data-driven design pattern**: all dynamic portfolio content (bio, projects, skills, history, and achievements) is decoupled from layout components and centralized in a structured TypeScript data store. The user interface employs a dark space design system with warm gold (`#C9A227`) and cyan (`#4FB3AC`) accents, subtle grid backdrops, glassmorphism, responsive category filters, and an animated SVG knowledge graph.
 
@@ -155,7 +160,7 @@ The portfolio is architected into focused sections, each serving a distinct info
 
 | Technology | Version | Purpose |
 | :--- | :--- | :--- |
-| **[Next.js](https://nextjs.org/)** | `14.2.0` | React framework with App Router, SSR, and Server Actions |
+| **[Next.js](https://nextjs.org/)** | `14.2.35` | React framework with App Router, SSR, and Server Actions |
 | **[React](https://react.dev/)** | `^18.0.0` | Declarative component UI library |
 | **[TypeScript](https://www.typescriptlang.org/)** | `^5.0.0` | Static typing, interface definitions, and compile-time safety |
 
@@ -205,25 +210,35 @@ portfolio/
 │
 └── src/
     ├── app/                     # Next.js 14 App Router
-    │   ├── actions.ts           # Server Action for Resend email dispatch
+    │   ├── about/page.tsx       # About, experience, skills, education & research
+    │   ├── contact/page.tsx     # Hardened contact form & social links
+    │   ├── projects/page.tsx    # Searchable & filterable projects showcase
+    │   ├── actions.ts           # Validated, rate-limited Server Action (Resend)
+    │   ├── error.tsx            # Route-level error boundary
+    │   ├── global-error.tsx     # Global error boundary
+    │   ├── not-found.tsx        # Custom 404 page
+    │   ├── opengraph-image.tsx  # Dynamic OpenGraph & Twitter preview image
+    │   ├── robots.ts            # Robots metadata route
+    │   ├── sitemap.ts           # XML sitemap metadata route
     │   ├── globals.css          # Global CSS variables, reset, and utility styles
     │   ├── layout.tsx           # Root HTML layout, font setup, and metadata
-    │   └── page.tsx             # Main client page composing all sections
+    │   └── page.tsx             # Home / Hero page
     │
     ├── components/              # Modular React UI components
-    │   ├── layout/
-    │   │   ├── Background.tsx   # Fixed radial gradient and grid backdrop
-    │   │   └── Navbar.tsx       # Fixed glass navigation bar & scroll indicator
-    │   └── sections/
-    │       ├── HeroSection.tsx  # Hero header & animated knowledge SVG graph
-    │       ├── ProjectsSection.tsx # Filterable interactive project list
-    │       └── OtherSections.tsx   # About, Skills, Experience, Education, Contact
+    │   ├── layout/              # Background, Navbar, Footer, RefreshRedirectHandler
+    │   └── sections/            # HeroSection, AboutView, ProjectsView, ContactView
+    │
+    ├── lib/                     # Server config, logging, validation & security helpers
+    │   ├── env.ts
+    │   ├── logger.ts
+    │   ├── security/            # rate-limit.ts, url.ts
+    │   └── validation/          # contact.ts
     │
     ├── data/
     │   └── portfolio.ts         # Single Source of Truth: all content & models
     │
     └── hooks/
-        └── usePortfolio.tsx     # Custom React hooks (scroll progress, reveal, tilt)
+        └── usePortfolio.tsx     # Custom React hooks (scroll progress, reveal, etc.)
 ```
 
 ---
@@ -235,8 +250,8 @@ Follow these instructions to run the portfolio project locally on your machine.
 ### Prerequisites
 
 Ensure you have the following installed:
-- **Node.js**: `v18.17.0` or higher
-- **npm**: `v9.0.0` or higher (or `pnpm` / `yarn`)
+- **Node.js**: `v23.6.0` or higher recommended (tested on `v24.14.0`; `npm test` uses Node's native TypeScript type stripping, while Next.js runtime itself supports `>= 18.17.0`)
+- **npm**: `v10.0.0` or higher
 - **Git**: For version control
 
 ### Installation
@@ -259,7 +274,7 @@ The contact form uses the [Resend API](https://resend.com/) to dispatch emails s
 Create a `.env.local` file in the root of the project directory:
 
 ```env
-RESEND_API_KEY=re_your_resend_api_key_here
+RESEND_API_KEY=your_resend_api_key_here
 ```
 
 > [!NOTE]
@@ -290,12 +305,16 @@ npm run build
 npm run start
 ```
 
-### Running Linter
+### Verification Commands
 
-Ensure code standards and formatting match the configuration:
+Run linting, TypeScript checks, automated tests, production audit, and build:
 
 ```bash
 npm run lint
+npm run typecheck
+npm test
+npm run audit:prod
+npm run build
 ```
 
 ---

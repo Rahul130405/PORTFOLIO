@@ -4,6 +4,7 @@ import { useState, useMemo } from 'react'
 import Link from 'next/link'
 import { PROJECTS, Project } from '@/data/portfolio'
 import { useReveal } from '@/hooks/usePortfolio'
+import { sanitizeExternalUrl } from '@/lib/security/url'
 import {
   Github,
   ExternalLink,
@@ -165,6 +166,7 @@ export default function ProjectsView() {
             />
             <input
               type="text"
+              aria-label="Filter projects by technology or keyword"
               value={searchQuery}
               onChange={e => setSearchQuery(e.target.value)}
               placeholder="Filter by tech or keyword..."
@@ -417,11 +419,11 @@ export default function ProjectsView() {
                   flexWrap: 'wrap',
                 }}
               >
-                {project.demo && (
+                {sanitizeExternalUrl(project.demo) && (
                   <a
-                    href={project.demo}
+                    href={sanitizeExternalUrl(project.demo)}
                     target="_blank"
-                    rel="noreferrer"
+                    rel="noopener noreferrer"
                     style={{
                       display: 'inline-flex',
                       alignItems: 'center',
@@ -438,11 +440,11 @@ export default function ProjectsView() {
                   </a>
                 )}
 
-                {project.paper && (
+                {sanitizeExternalUrl(project.paper) && (
                   <a
-                    href={project.paper}
+                    href={sanitizeExternalUrl(project.paper)}
                     target="_blank"
-                    rel="noreferrer"
+                    rel="noopener noreferrer"
                     style={{
                       display: 'inline-flex',
                       alignItems: 'center',
@@ -459,11 +461,11 @@ export default function ProjectsView() {
                   </a>
                 )}
 
-                {project.github && (
+                {sanitizeExternalUrl(project.github) && (
                   <a
-                    href={project.github}
+                    href={sanitizeExternalUrl(project.github)}
                     target="_blank"
-                    rel="noreferrer"
+                    rel="noopener noreferrer"
                     style={{
                       display: 'inline-flex',
                       alignItems: 'center',

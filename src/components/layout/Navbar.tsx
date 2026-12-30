@@ -289,7 +289,7 @@ export default function Navbar() {
               Rahul Raj Jaiswal
             </div>
             <div style={{ color: 'var(--text2)', fontSize: '0.85rem' }}>
-              Machine Learning & Full Stack Developer
+              {PERSONAL.tagline}
             </div>
           </div>
         </div>

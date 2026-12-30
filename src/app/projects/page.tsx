@@ -1,27 +1,33 @@
 import type { Metadata } from 'next'
 import Background from '@/components/layout/Background'
 import Navbar from '@/components/layout/Navbar'
+import Footer from '@/components/layout/Footer'
 import ProjectsView from '@/components/sections/ProjectsView'
+import { getSiteUrl } from '@/lib/env'
+
+const siteUrl = getSiteUrl()
 
 export const metadata: Metadata = {
-  title: 'Projects — Rahul Raj Jaiswal | Machine Learning & Full Stack Developer',
+  title: 'Projects — Rahul Raj Jaiswal | AI, Security & Full Stack Systems',
   description:
-    'Complete project showcase and research projects by Rahul Raj Jaiswal. Featuring SwinPneumonia-Net, ChainVote, EduBits, Koot-Niti, JALNITI, InsightPDF, and Developer Portfolio.',
+    'Project showcase by Rahul Raj Jaiswal featuring EduBits, Koot-Niti, SwinPneumonia-Net (95.83% accuracy, IEEE Xplore), ChainVote, Developer Portfolio, InsightPDF, and JALNITI.',
   alternates: {
-    canonical: 'https://rrj-portfolio.vercel.app/projects',
+    canonical: `${siteUrl}/projects`,
   },
   openGraph: {
     title: 'Projects — Rahul Raj Jaiswal',
     description:
-      'Explore machine learning models, cryptographic security tools, and production full-stack systems engineered by Rahul Raj Jaiswal.',
-    url: 'https://rrj-portfolio.vercel.app/projects',
+      'Explore machine learning models, cryptographic security tools, RAG document intelligence, and production full-stack systems.',
+    url: `${siteUrl}/projects`,
     type: 'website',
+    images: [{ url: '/opengraph-image', width: 1200, height: 630, alt: 'Projects — Rahul Raj Jaiswal' }],
   },
   twitter: {
     card: 'summary_large_image',
     title: 'Projects — Rahul Raj Jaiswal',
     description:
-      'Explore machine learning models, cryptographic security tools, and production full-stack systems engineered by Rahul Raj Jaiswal.',
+      'AI, Computer Vision, Cryptographic Security, and Full Stack Engineering projects by Rahul Raj Jaiswal.',
+    images: ['/opengraph-image'],
   },
 }
 
@@ -35,20 +41,7 @@ export default function ProjectsPage() {
         <ProjectsView />
       </main>
 
-      <footer
-        style={{
-          borderTop: '1px solid var(--border)',
-          padding: '2rem',
-          textAlign: 'center',
-          color: 'var(--text3)',
-          fontSize: '0.8rem',
-          fontFamily: 'var(--font-jetbrains-mono)',
-        }}
-      >
-        Designed & Built by{' '}
-        <span style={{ color: 'var(--accent)' }}>Rahul Raj Jaiswal</span>
-        {' '}· {new Date().getFullYear()}
-      </footer>
+      <Footer />
     </>
   )
 }

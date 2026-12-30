@@ -12,6 +12,7 @@ import {
   CERTIFICATIONS,
 } from '@/data/portfolio'
 import { useReveal } from '@/hooks/usePortfolio'
+import { sanitizeExternalUrl } from '@/lib/security/url'
 import {
   User,
   Briefcase,
@@ -81,8 +82,9 @@ export default function AboutView() {
             maxWidth: 680,
           }}
         >
-          Computer Science undergraduate specializing in Machine Learning and Full Stack Development.
-          Software Engineer — Core Team at StartIQOS AI, engineering scalable solutions with a first-principles mindset.
+          B.E. Computer Science &amp; Engineering undergraduate at Chandigarh University (2024–2028) specializing in
+          Machine Learning, Backend Engineering, System Design, and Full Stack Development. {PERSONAL.role} at {PERSONAL.company},
+          IEEE Xplore published researcher, and Joint Secretary at TokenTitan Club.
         </p>
       </div>
 
@@ -197,10 +199,10 @@ export default function AboutView() {
             {/* Core Capability Cards */}
             <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '1rem', marginTop: '1.75rem' }}>
               {[
-                { icon: '🤖', title: 'AI & ML', sub: 'Deep Learning, CV & RAG systems' },
-                { icon: '⚡', title: 'Full Stack', sub: 'React, Next.js & modern web' },
-                { icon: '⚙️', title: 'Backend', sub: 'Node.js, FastAPI & REST APIs' },
-                { icon: '🎯', title: 'Problem Solving', sub: 'DSA & first-principles mindset' },
+                { icon: '🤖', title: 'AI, RAG & CV', sub: 'LangChain, FAISS, PyTorch & Doc AI' },
+                { icon: '⚡', title: 'Full Stack', sub: 'React, Next.js & TypeScript' },
+                { icon: '⚙️', title: 'Backend & Design', sub: 'Node.js, FastAPI & scalable APIs' },
+                { icon: '📄', title: 'Research', sub: 'IEEE Xplore published author' },
               ].map(card => (
                 <div
                   key={card.title}
@@ -280,32 +282,32 @@ export default function AboutView() {
                 <br />
                 &nbsp;&nbsp;<span style={{ color: '#38bdf8' }}>name</span>
                 <span style={{ color: 'var(--text2)' }}>:</span>{' '}
-                <span style={{ color: '#ffc400' }}>&apos;Rahul Raj Jaiswal&apos;</span>
+                <span style={{ color: '#ffc400' }}>&apos;{PERSONAL.name}&apos;</span>
                 <span style={{ color: 'var(--text2)' }}>,</span>
                 <br />
                 &nbsp;&nbsp;<span style={{ color: '#38bdf8' }}>role</span>
                 <span style={{ color: 'var(--text2)' }}>:</span>{' '}
-                <span style={{ color: '#ffc400' }}>&apos;Software Engineer — Core Team&apos;</span>
+                <span style={{ color: '#ffc400' }}>&apos;{PERSONAL.role}&apos;</span>
                 <span style={{ color: 'var(--text2)' }}>,</span>
                 <br />
                 &nbsp;&nbsp;<span style={{ color: '#38bdf8' }}>company</span>
                 <span style={{ color: 'var(--text2)' }}>:</span>{' '}
-                <span style={{ color: '#ffc400' }}>&apos;StartIQOS AI&apos;</span>
+                <span style={{ color: '#ffc400' }}>&apos;{PERSONAL.company}&apos;</span>
                 <span style={{ color: 'var(--text2)' }}>,</span>
                 <br />
                 &nbsp;&nbsp;<span style={{ color: '#38bdf8' }}>focus</span>
                 <span style={{ color: 'var(--text2)' }}>:</span>{' '}
-                <span style={{ color: '#ffc400' }}>&apos;ML + Full Stack Systems&apos;</span>
+                <span style={{ color: '#ffc400' }}>&apos;ML, RAG &amp; System Design&apos;</span>
                 <span style={{ color: 'var(--text2)' }}>,</span>
                 <br />
                 &nbsp;&nbsp;<span style={{ color: '#38bdf8' }}>available</span>
                 <span style={{ color: 'var(--text2)' }}>:</span>{' '}
-                <span style={{ color: '#00d4aa' }}>true</span>
+                <span style={{ color: '#00d4aa' }}>{String(PERSONAL.available)}</span>
                 <span style={{ color: 'var(--text2)' }}>,</span>
                 <br />
                 &nbsp;&nbsp;<span style={{ color: '#38bdf8' }}>location</span>
                 <span style={{ color: 'var(--text2)' }}>:</span>{' '}
-                <span style={{ color: '#ffc400' }}>&apos;Chandigarh, India 🇮🇳&apos;</span>
+                <span style={{ color: '#ffc400' }}>&apos;{PERSONAL.location}&apos;</span>
                 <br />
                 <span style={{ color: 'var(--text2)' }}>{'}'}</span>
               </div>
@@ -473,23 +475,60 @@ export default function AboutView() {
                   style={{
                     fontSize: '0.85rem',
                     color: 'var(--accent2)',
-                    marginBottom: '1rem',
+                    marginBottom: exp.progression ? '0.45rem' : '1rem',
                     fontFamily: 'var(--font-jetbrains-mono)',
                   }}
                 >
                   {exp.org}
                 </div>
 
+                {exp.progression && (
+                  <div
+                    style={{
+                      display: 'inline-block',
+                      fontFamily: 'var(--font-jetbrains-mono)',
+                      fontSize: '0.72rem',
+                      color: 'var(--accent)',
+                      background: 'rgba(201,162,39,0.1)',
+                      border: '1px solid rgba(201,162,39,0.22)',
+                      padding: '0.18rem 0.55rem',
+                      borderRadius: 999,
+                      marginBottom: '0.9rem',
+                    }}
+                  >
+                    ↑ {exp.progression}
+                  </div>
+                )}
+
                 <p
                   style={{
                     fontSize: '0.9rem',
                     color: 'var(--text2)',
                     lineHeight: 1.68,
-                    marginBottom: '1.5rem',
+                    marginBottom: exp.highlights && exp.highlights.length > 0 ? '0.9rem' : '1.5rem',
                   }}
                 >
                   {exp.desc}
                 </p>
+
+                {exp.highlights && exp.highlights.length > 0 && (
+                  <ul
+                    style={{
+                      margin: '0 0 1.4rem',
+                      paddingLeft: '1.1rem',
+                      display: 'flex',
+                      flexDirection: 'column',
+                      gap: '0.4rem',
+                      color: 'var(--text2)',
+                      fontSize: '0.84rem',
+                      lineHeight: 1.6,
+                    }}
+                  >
+                    {exp.highlights.map((bullet, idx) => (
+                      <li key={idx}>{bullet}</li>
+                    ))}
+                  </ul>
+                )}
               </div>
 
               <div style={{ display: 'flex', gap: '0.45rem', flexWrap: 'wrap' }}>
@@ -760,7 +799,7 @@ export default function AboutView() {
               margin: 0,
             }}
           >
-            Key <span className="gradient-text-2">Achievements</span>
+            Achievements &amp; <span className="gradient-text-2">Research</span>
           </h2>
         </div>
 
@@ -869,6 +908,26 @@ export default function AboutView() {
                 <p style={{ fontSize: '0.88rem', color: 'var(--text2)', lineHeight: 1.68, margin: 0 }}>
                   {a.desc}
                 </p>
+                {sanitizeExternalUrl(a.link) && (
+                  <a
+                    href={sanitizeExternalUrl(a.link)}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    style={{
+                      display: 'inline-flex',
+                      alignItems: 'center',
+                      gap: '0.35rem',
+                      marginTop: '0.85rem',
+                      fontSize: '0.8rem',
+                      fontFamily: 'var(--font-jetbrains-mono)',
+                      color: 'var(--accent2)',
+                      textDecoration: 'none',
+                    }}
+                  >
+                    <span>View Reference</span>
+                    <ExternalLink size={12} />
+                  </a>
+                )}
               </div>
             </div>
           ))}
@@ -1011,12 +1070,13 @@ export default function AboutView() {
               </div>
             )
 
-            return cert.link ? (
+            const safeLink = sanitizeExternalUrl(cert.link)
+            return safeLink ? (
               <a
                 key={i}
-                href={cert.link}
+                href={safeLink}
                 target="_blank"
-                rel="noreferrer"
+                rel="noopener noreferrer"
                 style={{ textDecoration: 'none', display: 'block', height: '100%' }}
               >
                 {cardInner}

@@ -48,10 +48,11 @@ export default function HeroSection() {
             opacity: 0,
           }}
         >
-          Machine Learning Developer <span style={{ color: 'var(--text3)' }}>·</span> Full Stack Developer
+          Machine Learning Developer <span style={{ color: 'var(--text3)' }}>|</span> Full Stack Developer{' '}
+          <span style={{ color: 'var(--text3)' }}>|</span> Software Engineer
           <br />
           <span style={{ color: 'var(--accent2)', fontWeight: 500 }}>
-            Software Engineer — Core Team at StartIQOS AI
+            {PERSONAL.role} at {PERSONAL.company}
           </span>
         </div>
 
@@ -66,8 +67,7 @@ export default function HeroSection() {
             opacity: 0,
           }}
         >
-          I engineer AI-powered systems, computer vision models, and scalable full-stack applications
-          end to end. Focused on first-principles engineering and delivering robust, production-ready software.
+          {PERSONAL.heroIntro}
         </p>
 
         {/* CTAs */}
@@ -163,8 +163,8 @@ export default function HeroSection() {
             <a
               key={s.label}
               href={s.href}
-              target="_blank"
-              rel="noreferrer"
+              target={s.label === 'Email' ? undefined : '_blank'}
+              rel={s.label === 'Email' ? undefined : 'noopener noreferrer'}
               style={{
                 display: 'flex',
                 alignItems: 'center',

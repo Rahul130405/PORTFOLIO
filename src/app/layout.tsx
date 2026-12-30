@@ -2,6 +2,7 @@ import type { Metadata } from 'next'
 import { Fraunces, DM_Sans, JetBrains_Mono } from 'next/font/google'
 import './globals.css'
 import RefreshRedirectHandler from '@/components/layout/RefreshRedirectHandler'
+import { getSiteUrl } from '@/lib/env'
 
 const fraunces = Fraunces({
   subsets: ['latin'],
@@ -23,27 +24,45 @@ const jetbrainsMono = JetBrains_Mono({
   variable: '--font-jetbrains-mono',
 })
 
+const siteUrl = getSiteUrl()
+
 export const metadata: Metadata = {
-  metadataBase: new URL('https://rrj-portfolio.vercel.app'),
-  title: 'Rahul Raj Jaiswal — Machine Learning Developer | Full Stack Developer',
-  description: 'Portfolio of Rahul Raj Jaiswal — Machine Learning Developer & Full Stack Developer. Building intelligent AI systems, computer vision models, scalable backends, and production-ready software.',
-  keywords: ['Rahul Raj Jaiswal', 'Machine Learning Developer', 'Full Stack Developer', 'Software Engineer', 'AI', 'Deep Learning', 'PyTorch', 'Next.js', 'Portfolio'],
-  authors: [{ name: 'Rahul Raj Jaiswal' }],
+  metadataBase: new URL(siteUrl),
+  title: 'Rahul Raj Jaiswal — Machine Learning Developer | Full Stack Developer | Software Engineer',
+  description:
+    'Portfolio of Rahul Raj Jaiswal — Machine Learning Developer, Full Stack Developer, and Software Engineer – Core Team at StartIQOS AI. Building AI-powered applications, computer vision models, RAG pipelines, and scalable full-stack systems.',
+  keywords: [
+    'Rahul Raj Jaiswal',
+    'Machine Learning Developer',
+    'Full Stack Developer',
+    'Software Engineer',
+    'StartIQOS AI',
+    'SwinPneumonia-Net',
+    'IEEE Xplore',
+    'RAG',
+    'LangChain',
+    'FAISS',
+    'PyTorch',
+    'Next.js',
+    'System Design',
+    'Portfolio',
+  ],
+  authors: [{ name: 'Rahul Raj Jaiswal', url: siteUrl }],
   creator: 'Rahul Raj Jaiswal',
   openGraph: {
     type: 'website',
     locale: 'en_IN',
-    url: 'https://rrj-portfolio.vercel.app',
-    title: 'Rahul Raj Jaiswal — Machine Learning Developer | Full Stack Developer',
-    description: 'Machine Learning Developer | Full Stack Developer · Software Engineer — Core Team at StartIQOS AI',
+    url: siteUrl,
+    title: 'Rahul Raj Jaiswal — Machine Learning Developer | Full Stack Developer | Software Engineer',
+    description:
+      'Software Engineer – Core Team at StartIQOS AI · Building AI-powered applications, computer vision models, RAG systems, and scalable full-stack software.',
     siteName: 'Rahul Raj Jaiswal Portfolio',
-    images: [{ url: '/og-image.png', width: 1200, height: 630 }],
   },
   twitter: {
     card: 'summary_large_image',
-    title: 'Rahul Raj Jaiswal — Machine Learning Developer | Full Stack Developer',
-    description: 'Machine Learning Developer | Full Stack Developer · Software Engineer — Core Team at StartIQOS AI',
-    images: ['/og-image.png'],
+    title: 'Rahul Raj Jaiswal — Machine Learning Developer | Full Stack Developer | Software Engineer',
+    description:
+      'Software Engineer – Core Team at StartIQOS AI · AI, Computer Vision, RAG & Full Stack Engineering.',
   },
   robots: { index: true, follow: true },
   icons: {

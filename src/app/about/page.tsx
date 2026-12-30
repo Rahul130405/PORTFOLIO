@@ -1,27 +1,33 @@
 import type { Metadata } from 'next'
 import Background from '@/components/layout/Background'
 import Navbar from '@/components/layout/Navbar'
+import Footer from '@/components/layout/Footer'
 import AboutView from '@/components/sections/AboutView'
+import { getSiteUrl } from '@/lib/env'
+
+const siteUrl = getSiteUrl()
 
 export const metadata: Metadata = {
-  title: 'About — Rahul Raj Jaiswal | Machine Learning & Full Stack Developer',
+  title: 'About — Rahul Raj Jaiswal | Machine Learning, Full Stack & Software Engineer',
   description:
-    'Learn about Rahul Raj Jaiswal — Machine Learning Developer & Full Stack Developer. Background, engineering experience at StartIQOS AI, technical skills, leadership at TokenTitan, education, and credentials.',
+    'Background, experience at StartIQOS AI, technical skills, IEEE Xplore published research, leadership at TokenTitan Club, education, achievements, and certifications of Rahul Raj Jaiswal.',
   alternates: {
-    canonical: 'https://rrj-portfolio.vercel.app/about',
+    canonical: `${siteUrl}/about`,
   },
   openGraph: {
     title: 'About — Rahul Raj Jaiswal',
     description:
-      'Learn about Rahul Raj Jaiswal — Software Engineer on the Core Team at StartIQOS AI, ML & Full Stack Developer.',
-    url: 'https://rrj-portfolio.vercel.app/about',
+      'B.E. CSE at Chandigarh University, Software Engineer – Core Team at StartIQOS AI, IEEE Xplore published researcher, and Joint Secretary at TokenTitan Club.',
+    url: `${siteUrl}/about`,
     type: 'website',
+    images: [{ url: '/opengraph-image', width: 1200, height: 630, alt: 'About — Rahul Raj Jaiswal' }],
   },
   twitter: {
     card: 'summary_large_image',
     title: 'About — Rahul Raj Jaiswal',
     description:
-      'Learn about Rahul Raj Jaiswal — Software Engineer on the Core Team at StartIQOS AI, ML & Full Stack Developer.',
+      'Software Engineer – Core Team at StartIQOS AI · ML, RAG, Computer Vision, Backend Engineering & System Design.',
+    images: ['/opengraph-image'],
   },
 }
 
@@ -35,20 +41,7 @@ export default function AboutPage() {
         <AboutView />
       </main>
 
-      <footer
-        style={{
-          borderTop: '1px solid var(--border)',
-          padding: '2rem',
-          textAlign: 'center',
-          color: 'var(--text3)',
-          fontSize: '0.8rem',
-          fontFamily: 'var(--font-jetbrains-mono)',
-        }}
-      >
-        Designed & Built by{' '}
-        <span style={{ color: 'var(--accent)' }}>Rahul Raj Jaiswal</span>
-        {' '}· {new Date().getFullYear()}
-      </footer>
+      <Footer />
     </>
   )
 }

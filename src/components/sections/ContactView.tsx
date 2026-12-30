@@ -1,28 +1,92 @@
 'use client'
 
-import { useState, useRef } from 'react'
-import Link from 'next/link'
+import { useState, useRef, useEffect } from 'react'
 import { PERSONAL } from '@/data/portfolio'
 import { sendEmail } from '@/app/actions'
 import { useReveal } from '@/hooks/usePortfolio'
 import { Mail, Github, Linkedin, Code } from 'lucide-react'
 
+const FIELD_STYLE: React.CSSProperties = {
+  background: 'var(--bg2)',
+  border: '1px solid var(--border)',
+  borderRadius: 10,
+  padding: '0.85rem 1rem',
+  color: 'var(--text)',
+  fontFamily: 'var(--font-dm-sans)',
+  fontSize: '0.92rem',
+  outline: 'none',
+  transition: 'border-color 0.2s',
+}
+
 export default function ContactView() {
   useReveal()
   const [status, setStatus] = useState<'idle' | 'sending' | 'success' | 'error'>('idle')
+  const [feedback, setFeedback] = useState<string>('')
+  const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({})
   const formRef = useRef<HTMLFormElement>(null)
+  const submittingRef = useRef(false)
+  const resetTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null)
+
+  useEffect(() => {
+    return () => {
+      if (resetTimerRef.current) clearTimeout(resetTimerRef.current)
+    }
+  }, [])
+
+  function scheduleIdleReset() {
+    if (resetTimerRef.current) clearTimeout(resetTimerRef.current)
+    resetTimerRef.current = setTimeout(() => {
+      setStatus('idle')
+      setFeedback('')
+    }, 6000)
+  }
+
+  function clearFieldError(field: 'name' | 'email' | 'message') {
+    if (fieldErrors[field]) {
+      setFieldErrors(prev => {
+        const next = { ...prev }
+        delete next[field]
+        if (Object.keys(next).length === 0) {
+          setFeedback('')
+        }
+        return next
+      })
+    }
+    if (status === 'error') {
+      setStatus('idle')
+    }
+  }
 
   async function handleAction(formData: FormData) {
+    if (submittingRef.current) return
+    submittingRef.current = true
     setStatus('sending')
-    const result = await sendEmail(formData)
-    if (result.success) {
-      setStatus('success')
-      formRef.current?.reset()
-      setTimeout(() => setStatus('idle'), 5000)
-    } else {
-      console.error('Submission error:', result.error)
+    setFeedback('')
+    setFieldErrors({})
+
+    try {
+      const result = await sendEmail(formData)
+      if (result.success) {
+        setStatus('success')
+        setFeedback(result.message)
+        formRef.current?.reset()
+        scheduleIdleReset()
+      } else if (result.code === 'VALIDATION_ERROR') {
+        setStatus('idle')
+        setFeedback(result.error)
+        setFieldErrors(result.fieldErrors ?? {})
+      } else {
+        setStatus('error')
+        setFeedback(result.error)
+        setFieldErrors(result.fieldErrors ?? {})
+        scheduleIdleReset()
+      }
+    } catch {
       setStatus('error')
-      setTimeout(() => setStatus('idle'), 5000)
+      setFeedback('Unable to send your message right now. Please try again shortly or email directly.')
+      scheduleIdleReset()
+    } finally {
+      submittingRef.current = false
     }
   }
 
@@ -30,7 +94,7 @@ export default function ContactView() {
     { href: `mailto:${PERSONAL.email}`, icon: <Mail size={16} />, label: 'Email', value: PERSONAL.email },
     { href: PERSONAL.github, icon: <Github size={16} />, label: 'GitHub', value: 'Rahul130405' },
     { href: PERSONAL.linkedin, icon: <Linkedin size={16} />, label: 'LinkedIn', value: 'rahulrajjaiswal' },
-    { href: PERSONAL.leetcode, icon: <Code size={16} />, label: 'LeetCode', value: '200+ Solved' },
+    { href: PERSONAL.leetcode, icon: <Code size={16} />, label: 'LeetCode', value: '217+ Solved' },
   ]
 
   return (
@@ -76,82 +140,143 @@ export default function ContactView() {
         }}
       >
         <form ref={formRef} action={handleAction} style={{ display: 'grid', gap: '1.25rem' }}>
+          {/* Honeypot field — visually hidden from human visitors, catches basic bots */}
+          <div
+            aria-hidden="true"
+            style={{
+              position: 'absolute',
+              left: '-10000px',
+              width: 1,
+              height: 1,
+              overflow: 'hidden',
+            }}
+          >
+            <label htmlFor="contact-website">Website</label>
+            <input
+              id="contact-website"
+              name="website"
+              type="text"
+              tabIndex={-1}
+              autoComplete="off"
+            />
+          </div>
+
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(240px, 1fr))', gap: '1.25rem' }}>
             <div style={{ display: 'flex', flexDirection: 'column', gap: '0.4rem' }}>
-              <label style={{ fontSize: '0.8rem', color: 'var(--text3)', fontFamily: 'var(--font-jetbrains-mono)' }}>
+              <label
+                htmlFor="contact-name"
+                style={{ fontSize: '0.8rem', color: 'var(--text3)', fontFamily: 'var(--font-jetbrains-mono)' }}
+              >
                 name
               </label>
               <input
+                id="contact-name"
                 required
                 name="name"
                 type="text"
+                minLength={2}
+                maxLength={100}
+                autoComplete="name"
                 placeholder="Your name"
+                aria-invalid={Boolean(fieldErrors.name)}
+                aria-describedby={fieldErrors.name ? 'contact-name-error' : undefined}
                 style={{
-                  background: 'var(--bg2)',
-                  border: '1px solid var(--border)',
-                  borderRadius: 10,
-                  padding: '0.85rem 1rem',
-                  color: 'var(--text)',
-                  fontFamily: 'var(--font-dm-sans)',
-                  fontSize: '0.92rem',
-                  outline: 'none',
-                  transition: 'border-color 0.2s',
+                  ...FIELD_STYLE,
+                  borderColor: fieldErrors.name ? '#ff6b6b' : 'var(--border)',
                 }}
+                onChange={() => clearFieldError('name')}
                 onFocus={e => (e.target.style.borderColor = 'var(--accent)')}
-                onBlur={e => (e.target.style.borderColor = 'var(--border)')}
+                onBlur={e => (e.target.style.borderColor = fieldErrors.name ? '#ff6b6b' : 'var(--border)')}
               />
+              {fieldErrors.name && (
+                <span id="contact-name-error" role="alert" style={{ fontSize: '0.78rem', color: '#ff8f8f' }}>
+                  {fieldErrors.name}
+                </span>
+              )}
             </div>
             <div style={{ display: 'flex', flexDirection: 'column', gap: '0.4rem' }}>
-              <label style={{ fontSize: '0.8rem', color: 'var(--text3)', fontFamily: 'var(--font-jetbrains-mono)' }}>
+              <label
+                htmlFor="contact-email"
+                style={{ fontSize: '0.8rem', color: 'var(--text3)', fontFamily: 'var(--font-jetbrains-mono)' }}
+              >
                 email
               </label>
               <input
+                id="contact-email"
                 required
                 name="email"
                 type="email"
+                minLength={5}
+                maxLength={254}
+                autoComplete="email"
                 placeholder="your@email.com"
+                aria-invalid={Boolean(fieldErrors.email)}
+                aria-describedby={fieldErrors.email ? 'contact-email-error' : undefined}
                 style={{
-                  background: 'var(--bg2)',
-                  border: '1px solid var(--border)',
-                  borderRadius: 10,
-                  padding: '0.85rem 1rem',
-                  color: 'var(--text)',
-                  fontFamily: 'var(--font-dm-sans)',
-                  fontSize: '0.92rem',
-                  outline: 'none',
-                  transition: 'border-color 0.2s',
+                  ...FIELD_STYLE,
+                  borderColor: fieldErrors.email ? '#ff6b6b' : 'var(--border)',
                 }}
+                onChange={() => clearFieldError('email')}
                 onFocus={e => (e.target.style.borderColor = 'var(--accent)')}
-                onBlur={e => (e.target.style.borderColor = 'var(--border)')}
+                onBlur={e => (e.target.style.borderColor = fieldErrors.email ? '#ff6b6b' : 'var(--border)')}
               />
+              {fieldErrors.email && (
+                <span id="contact-email-error" role="alert" style={{ fontSize: '0.78rem', color: '#ff8f8f' }}>
+                  {fieldErrors.email}
+                </span>
+              )}
             </div>
           </div>
 
           <div style={{ display: 'flex', flexDirection: 'column', gap: '0.4rem' }}>
-            <label style={{ fontSize: '0.8rem', color: 'var(--text3)', fontFamily: 'var(--font-jetbrains-mono)' }}>
+            <label
+              htmlFor="contact-message"
+              style={{ fontSize: '0.8rem', color: 'var(--text3)', fontFamily: 'var(--font-jetbrains-mono)' }}
+            >
               message
             </label>
             <textarea
+              id="contact-message"
               required
               name="message"
               rows={5}
+              minLength={10}
+              maxLength={5000}
               placeholder="Tell me about your project, opportunity, or collaboration idea..."
+              aria-invalid={Boolean(fieldErrors.message)}
+              aria-describedby={fieldErrors.message ? 'contact-message-error' : undefined}
               style={{
-                background: 'var(--bg2)',
-                border: '1px solid var(--border)',
-                borderRadius: 10,
-                padding: '0.85rem 1rem',
-                color: 'var(--text)',
-                fontFamily: 'var(--font-dm-sans)',
-                fontSize: '0.92rem',
-                outline: 'none',
-                transition: 'border-color 0.2s',
+                ...FIELD_STYLE,
+                borderColor: fieldErrors.message ? '#ff6b6b' : 'var(--border)',
                 resize: 'none',
               }}
+              onChange={() => clearFieldError('message')}
               onFocus={e => (e.target.style.borderColor = 'var(--accent)')}
-              onBlur={e => (e.target.style.borderColor = 'var(--border)')}
+              onBlur={e => (e.target.style.borderColor = fieldErrors.message ? '#ff6b6b' : 'var(--border)')}
             />
+            {fieldErrors.message && (
+              <span id="contact-message-error" role="alert" style={{ fontSize: '0.78rem', color: '#ff8f8f' }}>
+                {fieldErrors.message}
+              </span>
+            )}
           </div>
+
+          {feedback && (
+            <div
+              role={status === 'success' ? 'status' : 'alert'}
+              aria-live="polite"
+              style={{
+                fontSize: '0.85rem',
+                padding: '0.75rem 1rem',
+                borderRadius: 10,
+                border: status === 'success' ? '1px solid rgba(0,212,170,0.35)' : '1px solid rgba(255,107,107,0.35)',
+                background: status === 'success' ? 'rgba(0,212,170,0.08)' : 'rgba(255,107,107,0.08)',
+                color: status === 'success' ? '#00d4aa' : '#ff8f8f',
+              }}
+            >
+              {feedback}
+            </div>
+          )}
 
           <button
             type="submit"
@@ -207,7 +332,7 @@ export default function ContactView() {
               key={s.label}
               href={s.href}
               target={s.label === 'Email' ? undefined : '_blank'}
-              rel="noreferrer"
+              rel={s.label === 'Email' ? undefined : 'noopener noreferrer'}
               style={{
                 display: 'flex',
                 alignItems: 'center',

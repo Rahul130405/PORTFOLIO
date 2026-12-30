@@ -47,13 +47,13 @@ export default function ProjectsSection() {
               <div style={{ color: 'var(--text2)', fontSize: 15, lineHeight: 1.6 }}>{p.desc}</div>
               <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '1.5rem', alignItems: 'center' }}>
                 {p.github && (
-                  <a href={p.github} target="_blank" rel="noreferrer" style={{ color: 'var(--text3)' }}><Github size={18} /></a>
+                  <a href={p.github} target="_blank" rel="noopener noreferrer" style={{ color: 'var(--text3)' }}><Github size={18} /></a>
                 )}
                 {p.paper && (
-                  <a href={p.paper} target="_blank" rel="noreferrer" style={{ color: 'var(--accent2)', fontSize: 13, fontFamily: 'var(--font-jetbrains-mono)' }}>Research Paper →</a>
+                  <a href={p.paper} target="_blank" rel="noopener noreferrer" style={{ color: 'var(--accent2)', fontSize: 13, fontFamily: 'var(--font-jetbrains-mono)' }}>Research Paper →</a>
                 )}
                 {p.demo && (
-                  <a href={p.demo} target="_blank" rel="noreferrer" style={{ color: 'var(--accent)', fontSize: 13, fontFamily: 'var(--font-jetbrains-mono)' }}>View live →</a>
+                  <a href={p.demo} target="_blank" rel="noopener noreferrer" style={{ color: 'var(--accent)', fontSize: 13, fontFamily: 'var(--font-jetbrains-mono)' }}>View live →</a>
                 )}
               </div>
             </div>

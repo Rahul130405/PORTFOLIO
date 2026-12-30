@@ -62,6 +62,12 @@ export function useTyping(phrases: string[], speed = 100, deleteSpeed = 50, paus
 // ─── Reveal on Scroll ───────────────────────────────────────────────────────
 export function useReveal(deps: any[] = []) {
   useEffect(() => {
+    const els = document.querySelectorAll('.reveal')
+    if (typeof IntersectionObserver === 'undefined') {
+      els.forEach(el => el.classList.add('visible'))
+      return
+    }
+
     const observer = new IntersectionObserver(
       entries => {
         entries.forEach((entry, i) => {
@@ -73,11 +79,10 @@ export function useReveal(deps: any[] = []) {
       { threshold: 0.1 }
     )
 
-    const els = document.querySelectorAll('.reveal')
     els.forEach(el => {
       observer.observe(el)
     })
-    
+
     return () => observer.disconnect()
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, deps)
@@ -89,10 +94,24 @@ export function useGitHubRepos(username: string) {
   const [loading, setLoading] = useState(true)
 
   useEffect(() => {
-    fetch(`https://api.github.com/users/${username}/repos?sort=stars&per_page=6`)
-      .then(r => r.json())
-      .then(data => { setRepos(Array.isArray(data) ? data : []); setLoading(false) })
-      .catch(() => setLoading(false))
+    const safeUser = encodeURIComponent(username.trim())
+    if (!safeUser) {
+      setLoading(false)
+      return
+    }
+    const controller = new AbortController()
+    fetch(`https://api.github.com/users/${safeUser}/repos?sort=stars&per_page=6`, {
+      signal: controller.signal,
+    })
+      .then(r => (r.ok ? r.json() : []))
+      .then(data => {
+        setRepos(Array.isArray(data) ? data : [])
+        setLoading(false)
+      })
+      .catch(err => {
+        if (err?.name !== 'AbortError') setLoading(false)
+      })
+    return () => controller.abort()
   }, [username])
 
   return { repos, loading }
